@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Memory Game</title>
+  <style>
+body {
+    font-family: Arial; 
+    text-align: center; 
+    background-color: #50d8ec;
+}
+#board { 
+    display: flex; 
+    flex-wrap: wrap; 
+    width: 200px; 
+    margin: 20px auto; }
+.card {
+    width: 80px; 
+    height: 80px; 
+    margin: 5px;
+    background: black; 
+    color: white;
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    cursor: pointer; 
+    font-size: 20px;
+}
+.card:hover {
+  padding: 1px;
+  background-color: #555;
+}
+.flipped, .matched {
+    background: #2ecc71;
+ }
+.stars {
+    color: gold; 
+}
+.Submit {
+    margin-top: 20px; 
+    padding: 10px 20px; 
+    font-size: 16px; 
+    border-radius: 22px;
+}
+.Submit:hover {
+    background-color: #50d8ec; 
+    color: white; 
+    cursor: pointer;
+}
+h1 {
+  color: #e4ec50;
+}
+
+  </style>
+</head>
+<body>
+  <h1>Memory Game</h1>
+  <div id="timer">Time: 05:00</div>
+  <div id="board"></div>
+  <p id="moves">Moves: 0</p>
+  <p id="result"></p>
+  <button class="Submit" onclick="endGame()">Submit</button>
+
+<script>
+var board = document.getElementById("board");
+var timerDiv = document.getElementById("timer");
+var movesDiv = document.getElementById("moves");
+var result = document.getElementById("result");
+
+let pairs = 4;
+let time = 300;      
+let timer, moves=0, matches=0;
+let first=null, lock=false, gameOver=false;
+let cards=[];
+
+function setup(){
+  let nums=[];
+  for(let i=1;i<=pairs;i++) nums.push(i,i);
+  nums.sort(()=>Math.random()-0.5);
+  nums.forEach(n=>{
+    let c=document.createElement("div");
+    c.className="card"; c.textContent=""; c.dataset.v=n;
+    c.onclick=()=>flip(c);
+    board.appendChild(c); cards.push(c);
+  });
+  timer=setInterval(()=>{
+    timerDiv.textContent="Time: "+time;
+    time--;
+    if(time<0) endGame();
+  },1000);
+}
+function flip(c){
+  if(gameOver||lock||c.classList.contains("flipped")) return;
+  c.textContent=c.dataset.v; c.classList.add("flipped");
+  if(!first){ first=c; return; }
+  moves++; movesDiv.textContent="Moves: "+moves;
+  if(first.dataset.v===c.dataset.v){
+    c.classList.add("matched"); first.classList.add("matched"); matches++;
+    if(matches===pairs) endGame();
+  } else {
+    lock=true;
+    setTimeout(()=>{
+      c.textContent=""; first.textContent="";
+      c.classList.remove("flipped"); first.classList.remove("flipped");
+      lock=false; first=null;
+    },600);
+    return;
+  }
+  first=null;
+}
+function endGame(){
+  if(gameOver) return;
+  gameOver=true; clearInterval(timer);
+  let stars=rating();
+  result.innerHTML="Game Over!<br>Rating: <span class='stars'>"+"★".repeat(stars)+"☆".repeat(5-stars)+"</span>";
+}
+function rating(){
+  let min=pairs;
+  if(moves<=min) return 5;
+  if(moves<=min+2) return 4;
+  if(moves<=min+4) return 3;
+  if(moves<=min+6) return 2;
+  return 1;
+}
+setup();
+</script>
+</body>
+</html>
